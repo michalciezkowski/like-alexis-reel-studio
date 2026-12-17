@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#2c241e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>Reel Studio — Aleksandra (@like_alexis)</title>
+  <style>
+    :root {
+      --bg: #f6f1ea;
+      --panel: #ffffff;
+      --ink: #2c241e;
+      --muted: #6f6257;
+      --accent: #b88b58;
+      --accent-dark: #946b3e;
+      --border: #e7ddd1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    header {
+      padding: 18px 28px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-size: 20px;
+      font-weight: normal;
+      letter-spacing: 0.3px;
+    }
+    header span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: 1fr;
+        padding: 14px;
+        gap: 16px;
+      }
+      .preview-col {
+        order: -1;
+        position: static;
+      }
+      .phone-frame {
+        width: min(290px, 78vw);
+      }
+      header {
+        padding: 14px 16px;
+      }
+      header .row {
+        width: 100%;
+      }
+      header .row button {
+        flex: 1;
+        padding: 11px 10px;
+      }
+    }
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(160deg, #2c241e 0%, #4d3b2c 55%, #b88b58 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-screen.hidden { display: none; }
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      background: #fffdf9;
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+    .lock-card h2 {
+      margin: 0 0 6px;
+      font-family: Georgia, serif;
+      font-weight: normal;
+      font-size: 24px;
+      color: var(--ink);
+    }
+    .lock-card p {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .pin-input {
+      width: 100%;
+      padding: 14px;
+      font-size: 22px;
+      text-align: center;
+      letter-spacing: 8px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .pin-input:focus { border-color: var(--accent); }
+    .pin-error {
+      color: #b43c2f;
+      font-size: 13px;
+      min-height: 18px;
+      margin: 6px 0 0;
+    }
+    .app-shell.locked { display: none; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 20px rgba(44, 36, 30, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: #faf7f2;
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); background: #fff; }
+    button.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .slide-editor {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fcfaf7;
+    }
+    .slide-editor label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .slide-editor input, .slide-editor textarea, .caption-box {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+      margin-bottom: 8px;
+    }
+    .caption-box {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .preview-col {
+      position: sticky;
+      top: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .phone-frame {
+      width: 340px;
+      aspect-ratio: 9 / 16;
+      border-radius: 28px;
+      overflow: hidden;
+      background: #1e1915;
+      box-shadow: 0 18px 45px rgba(44, 36, 30, 0.22);
+      border: 6px solid #2b241f;
+      position: relative;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      min-height: 20px;
+    }
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      background: #fcfaf7;
+      cursor: pointer;
+      line-height: 1.5;
+    }
+    .dropzone:hover { border-color: var(--accent); color: var(--ink); }
+    .thumbs {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .thumb-item {
+      position: relative;
+      width: 60px;
+      height: 104px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #1d1916;
+    }
+    .thumb-item img, .thumb-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-badge {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 6px 0 0;
+    }
+    .checkbox-row {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div id="lockScreen" class="lock-screen hidden">
+    <form id="pinForm" class="lock-card">
+      <h2>Reel Studio</h2>
+      <p>Prywatne studio Aleksandry (@like_alexis)<br />Wpisz kod PIN, aby wejść</p>
+      <input
+        id="pinInput"
+        class="pin-input"
+        type="password"
+        inputmode="numeric"
+        autocomplete="current-password"
+        placeholder="••••"
+        maxlength="12"
+        required
+      />
+      <label class="checkbox-row" style="justify-content:center; margin: 0 0 14px;">
+        <input type="checkbox" id="chkRemember" checked />
+        Zapamiętaj mnie na tym urządzeniu
+      </label>
+      <button type="submit" class="primary" style="width:100%; padding: 12px;">Wejdź do studia</button>
+      <div id="pinError" class="pin-error"></div>
+    </form>
+  </div>
+
+  <div id="appShell" class="app-shell">
+  <header>
+    <div>
+      <h1>Reel Studio — Aleksandra (@like_alexis)</h1>
+      <span>Montaż filmików (MP4/MOV) i zdjęć w rolkę 9:16 (1080×1920) • 100% prywatnie na urządzeniu</span>
+    </div>
+    <div class="row">
+      <button id="btnPlay">⏸ Podgląd</button>
+      <button id="btnRecord" class="primary">⬇ Zapisz wideo</button>
+      <button id="btnLogout" style="display:none;" title="Wyloguj">🔒</button>
+    </div>
+  </header>
+
+  <main>
+    <div>
+      <div class="card">
+        <h2>1. Wrzuć prawdziwe filmiki z telefonu (MP4 / MOV) lub zdjęcia</h2>
+        <div class="dropzone" id="dropzone">
+          <strong>Kliknij lub przeciągnij 1–4 krótkie filmiki (MP4/MOV/WebM) lub zdjęcia z telefonu</strong><br />
+          • 1 dłuższy filmik = leci płynnie w tle przez wszystkie napisy<br />
+          • 2–4 krótkie ujęcia = każdy slajd automatycznie przełącza na kolejny klip (bez czarnych pasów)<br />
+          • Bez plików = eleganckie, animowane tło z porannym światłem
+          <input type="file" id="fileInput" accept="video/*,image/*" multiple hidden />
+        </div>
+        <div class="thumbs" id="thumbs"></div>
+        <div class="row" style="margin-top: 8px;">
+          <button id="btnClearMedia" style="display:none; font-size:12px;">Usuń wgrane materiały</button>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkKeepAudio" />
+          Zachowaj oryginalny dźwięk z filmików (domyślnie wyciszone — pod muzykę z Instagrama)
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>2. Styl napisów na wideo</h2>
+        <div class="row" id="captionStyleButtons"></div>
+        <p class="hint">
+          <strong>Styl Oli (Instagram)</strong> odwzorowuje białe pogrubione napisy na czarnych zaokrąglonych paskach w dolnej 1/3 (idealne na prawdziwe nagrania z remontu i sprzątania) + czytelny Hook na starcie.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>3. Gotowe szablony (60% Historia / 40% Demo + Mostek)</h2>
+        <div class="row" id="presetButtons"></div>
+      </div>
+
+      <div class="card">
+        <h2>4. Klimat kolorystyczny (gdy bez własnych nagrań)</h2>
+        <div class="row" id="themeButtons"></div>
+      </div>
+
+      <div class="card">
+        <h2>5. Edycja napisów na slajdach (na żywo)</h2>
+        <div id="slidesContainer"></div>
+      </div>
+
+      <div class="card">
+        <h2>6. Gotowy opis pod post na Instagram / Facebook</h2>
+        <textarea id="captionBox" class="caption-box"></textarea>
+        <div class="row">
+          <button id="btnCopyCaption">📋 Kopiuj opis na Instagram</button>
+        </div>
+        <p class="hint">
+          Wskazówka z audytu profilu: zamiast kazać ludziom przepisywać numer telefonu z opisu, kończymy rolkę jednym prostym słowem w komentarzu (np. <strong>PIĘKNO</strong> / <strong>SPOTKANIE</strong>) albo wiadomością na WhatsApp.
+        </p>
+      </div>
+    </div>
+
+    <div class="preview-col">
+      <div class="phone-frame">
+        <canvas id="reelCanvas" width="1080" height="1920"></canvas>
+      </div>
+      <div class="status" id="statusText">Gotowe do podglądu lub zapisu (1080×1920, 30 kl./s)</div>
+    </div>
+  </main>
+  </div>
+
+  <script>
+    const PIN_SALT = 'like-alexis-reel-studio-v1:';
+    const PIN_HASH = '59333816f3bbc048e24ed1a95d7dacc18e95c1a5c1ebdaff17dee36b38700e63';
+    const AUTH_STORAGE_KEY = 'like_alexis_studio_auth_v1';
+    const DRAFT_STORAGE_KEY = 'like_alexis_studio_draft_v1';
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+
+    function initAuthGate() {
+      const lockScreen = document.getElementById('lockScreen');
+      const appShell = document.getElementById('appShell');
+      const pinForm = document.getElementById('pinForm');
+      const pinInput = document.getElementById('pinInput');
+      const pinError = document.getElementById('pinError');
+      const chkRemember = document.getElementById('chkRemember');
+      const btnLogout = document.getElementById('btnLogout');
+
+      // Lokalny podgląd z dysku (file://) nie wymaga wpisywania PIN-u.
+      if (window.location.protocol === 'file:' || !window.crypto?.subtle) {
+        return;
+      }
+
+      btnLogout.style.display = 'inline-block';
+      const unlocked =
+        localStorage.getItem(AUTH_STORAGE_KEY) === PIN_HASH ||
+        sessionStorage.getItem(AUTH_STORAGE_KEY) === PIN_HASH;
+
+      if (!unlocked) {
+        lockScreen.classList.remove('hidden');
+        appShell.classList.add('locked');
+        setTimeout(() => pinInput.focus(), 50);
+      }
+
+      pinForm.onsubmit = async (e) => {
+        e.preventDefault();
+        pinError.textContent = '';
+        const entered = pinInput.value.trim();
+        const hashed = await sha256Hex(`${PIN_SALT}${entered}`);
+        if (hashed === PIN_HASH) {
+          if (chkRemember.checked) {
+            localStorage.setItem(AUTH_STORAGE_KEY, PIN_HASH);
+          } else {
+            sessionStorage.setItem(AUTH_STORAGE_KEY, PIN_HASH);
+          }
+          pinInput.value = '';
+          lockScreen.classList.add('hidden');
+          appShell.classList.remove('locked');
+        } else {
+          pinError.textContent = 'Nieprawidłowy kod PIN. Spróbuj ponownie.';
+          pinInput.select();
+        }
+      };
+
+      btnLogout.onclick = () => {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+        sessionStorage.removeItem(AUTH_STORAGE_KEY);
+        lockScreen.classList.remove('hidden');
+        appShell.classList.add('locked');
+        pinInput.value = '';
+        pinInput.focus();
+      };
+    }
+
+    initAuthGate();
+    const CAPTION_STYLES = [
+      { id: 'ola-pills', name: 'Styl Oli (czarne paski na dole — IG)' },
+      { id: 'editorial-serif', name: 'Styl Editorial (szeryfowe na środku)' }
+    ];
+
+    const THEMES = [
+      {
+        id: 'villa-morning',
+        name: 'Poranna Willa (krem i złoto)',
+        bg1: '#2d241c', bg2: '#5c4734', bg3: '#c9a67c',
+        orb1: 'rgba(255, 232, 194, 0.32)', orb2: 'rgba(218, 175, 122, 0.25)',
+        text: '#fbf7f1', sub: '#eadcc8', accent: '#e5c496',
+        scrim: 'rgba(32, 24, 18, 0.42)'
+      },
+      {
+        id: 'evening-rest',
+        name: 'Wieczorny REST (kaszmir i bursztyn)',
+        bg1: '#1d191a', bg2: '#3f302c', bg3: '#8f674e',
+        orb1: 'rgba(244, 198, 146, 0.26)', orb2: 'rgba(189, 134, 98, 0.24)',
+        text: '#faf4ee', sub: '#e2d2c3', accent: '#dfaf80',
+        scrim: 'rgba(22, 17, 17, 0.48)'
+      },
+      {
+        id: 'garden-water',
+        name: 'Ogród i Woda (szałwia i len)',
+        bg1: '#1f2924', bg2: '#3c4f44', bg3: '#8ca191',
+        orb1: 'rgba(232, 242, 230, 0.24)', orb2: 'rgba(184, 206, 185, 0.24)',
+        text: '#f7f8f5', sub: '#dce5dc', accent: '#d4dec7',
+        scrim: 'rgba(22, 30, 26, 0.42)'
+      }
+    ];
+
+    const PRESETS = [
+      {
+        id: 'remont-mostek',
+        name: 'Remont + Mostek do Raypath (HIT!)',
+        themeId: 'villa-morning',
+        captionStyleId: 'ola-pills',
+        slides: [
+          {
+            kicker: 'REMONT 30-LETNIEJ WILLI',
+            headline: 'Po cięciu listew pył jest dosłownie wszędzie…',
+            subtext: 'Zobacz, jak ogarniam stary dom bez ani jednej kropli chemii.',
+            duration: 4.0
+          },
+          {
+            kicker: 'RODZINNA SPRAWA',
+            headline: 'Mąż i tata dają temu domowi drugie życie — centymetr po centymetrze.',
+            subtext: 'A ja nie chcę tracić połowy dnia na szorowanie po remoncie.',
+            duration: 4.5
+          },
+          {
+            kicker: 'TYLKO ZESTAW HOUSE I WODA',
+            headline: 'Przez 7 miesięcy nie kupiłam ani jednej butelki chemii.',
+            subtext: 'Podłogi, listwy, okna i pył schodzą o 50% szybciej samą wodą.',
+            duration: 4.5
+          },
+          {
+            kicker: '@LIKE_ALEXIS',
+            headline: 'Chcesz przetestować to na swoim domu lub po remoncie?',
+            subtext: 'Napisz REMONT w komentarzu albo odezwij się na WhatsApp 💛',
+            duration: 4.5
+          }
+        ],
+        caption: `W naszym 30-letnim domu remont od początku jest rodzinną sprawą ❤️
+
+Kiedy chłopaki przycinają i dopasowują kolejne elementy, pył potrafi być wszędzie — ale dziś już mnie to nie stresuje. Odkąd mamy zestaw HOUSE i wodę zawsze pod ręką, sprzątanie po pracach zajmuje mi o połowę mniej czasu i nie wdychamy żadnej chemii ✨
+
+Chcesz zobaczyć na żywo, jak to działa na Twoich własnych powierzchniach? Napisz w komentarzu REMONT albo odezwij się na WhatsApp — przyjadę na spokojne spotkanie przy kawie 💛
+
+Sklep partnerski: https://czystejaklza.raypath.info
+#be_like_alexis #domrodzinny #remontdomu #życiebezchemii #raypath`
+      },
+      {
+        id: 'piekno-willa',
+        name: 'Piękno i 30-letnia willa (60%)',
+        themeId: 'villa-morning',
+        captionStyleId: 'editorial-serif',
+        slides: [
+          {
+            kicker: 'O PIĘKNIE I DOMU',
+            headline: 'Piękno może być najpotężniejszą rzeczą na świecie.',
+            subtext: 'Piękno karmi. Przynosi ulgę. Zaprasza do spokoju.',
+            duration: 4.5
+          },
+          {
+            kicker: 'NASZA HISTORIA',
+            headline: 'Przeprowadziliśmy się do 30-letniego domu z dzieciństwa mojego męża.',
+            subtext: 'Remont, ogród, 5 dzieci i jeden prosty eksperyment…',
+            duration: 4.8
+          },
+          {
+            kicker: '7 MIESIĘCY BEZ CHEMII',
+            headline: 'Ani jednej kupionej butelki chemii. Sprzątam o połowę krócej.',
+            subtext: 'Wystarczył zestaw HOUSE i niewielka ilość zwykłej wody.',
+            duration: 4.8
+          },
+          {
+            kicker: '@LIKE_ALEXIS',
+            headline: 'Lubię porządek, ale nie lubię tracić na niego pół dnia.',
+            subtext: 'Napisz PIĘKNO w komentarzu lub na WhatsApp — pokażę Ci, jak to działa na żywo 💛',
+            duration: 4.8
+          }
+        ],
+        caption: `Piękno w domu nie wymaga godzin szorowania ani wdychania chemii.
+
+Zaczęłam od prostego testu podczas przeprowadzki do 30-letniego domu z dzieciństwa mojego męża — chciałam sprawdzić, czy da się go wysprzątać po remoncie i malowaniu samą wodą. Dziś mija 7. miesiąc bez sklepowych detergentów, a bieżące sprzątanie zajmuje mi o połowę mniej czasu ✨
+
+Przy 5 dzieci i remoncie każda odzyskana godzina jest bezcenna. Napisz w komentarzu PIĘKNO albo odezwij się do mnie na WhatsApp 💛
+
+Sklep partnerski: https://czystejaklza.raypath.info
+#pięknydom #życiebezchemii #raypath #remontdomu #harmoniawdomu`
+      },
+      {
+        id: 'wieczorny-rest',
+        name: 'Wieczorny rytuał REST (60%)',
+        themeId: 'evening-rest',
+        captionStyleId: 'editorial-serif',
+        slides: [
+          {
+            kicker: 'WIECZORNY SPOKÓJ',
+            headline: 'Mój 3-minutowy sposób na piękny poranek.',
+            subtext: 'Bez pośpiechu. Bez gryzącego zapachu chemii.',
+            duration: 4.2
+          },
+          {
+            kicker: 'MAŁY RYTUAŁ',
+            headline: '3 krople olejku REST, rękawica i sama woda.',
+            subtext: 'Kuchnia lśni, a dom otula zmysłowy, kojący zapach.',
+            duration: 4.5
+          },
+          {
+            kicker: 'NOWY NAWYK',
+            headline: 'Porządek przestaje być ciężarem…',
+            subtext: '…kiedy wszystko masz pod ręką i robisz to z lekkością.',
+            duration: 4.2
+          },
+          {
+            kicker: '@LIKE_ALEXIS',
+            headline: 'Pozwól sobie otaczać się pięknem każdego dnia.',
+            subtext: 'Napisz ZAPACH, a opowiem Ci o olejkach RISE, HARMONY i REST ✨',
+            duration: 4.5
+          }
+        ],
+        caption: `Nie lubię pośpiechu — a przy 5 dzieci spokojny wieczór to połowa harmonii kolejnego dnia.
+
+Rękawica, Sunbeam, sama woda i 3 krople naturalnego olejku REST (świetny też do dyfuzora, żelazka czy odkurzacza). Kuchnia lśni w kilka chwil, a dom pachnie spokojem 🍀
+
+Napisz ZAPACH w komentarzu lub na WhatsApp, a opowiem Ci o całej trójce naszych kompozycji: RISE, HARMONY i REST.
+https://czystejaklza.raypath.info
+#wieczornyrytuał #olejkieteryczne #spokojnydom #wdzięczność #raypath`
+      },
+      {
+        id: 'demo-house',
+        name: 'Jeden zestaw, sama woda (40%)',
+        themeId: 'garden-water',
+        captionStyleId: 'ola-pills',
+        slides: [
+          {
+            kicker: 'JEDEN ZESTAW • SAMA WODA',
+            headline: 'Wszystko w domu jednym zestawem i samą wodą?',
+            subtext: 'Kuchnia • Okap • Kominek • Piwnica • Lustra • Sierść',
+            duration: 4.2
+          },
+          {
+            kicker: 'NANOSILVER TECHNOLOGY',
+            headline: 'To nie magia — to fizyka mikrowłókna 20 µm.',
+            subtext: 'Woda z włóknem zamyka brud w środku zamiast go rozmazywać.',
+            duration: 4.8
+          },
+          {
+            kicker: 'ZDROWIE • CZAS • PIENIĄDZE',
+            headline: '10–15 lat bez kupowania chemii do powierzchni.',
+            subtext: 'Z dożywotnią gwarancją jakości i programem RECYKLING 50/50.',
+            duration: 4.5
+          },
+          {
+            kicker: '@LIKE_ALEXIS',
+            headline: 'Najlepiej zobaczyć to na własnych powierzchniach.',
+            subtext: 'Napisz SPOTKANIE — wpadnę na kawę i test na żywo w Twoim domu lub firmie 🍀',
+            duration: 4.8
+          }
+        ],
+        caption: `Lubię porządek, ale nie lubię sprzątać — dlatego robię to skutecznie i o 50% krócej ✨
+
+Jeden zestaw HOUSE i niewielka ilość wody wystarczają do kuchni (okap, płyta, lodówka, Thermomix, stal INOX), luster, matowych frontów, kominka, szyb, piwnicy, a nawet auta czy motocykla.
+
+Najlepiej przekonać się na własnych powierzchniach. Napisz SPOTKANIE w komentarzu lub wiadomość na WhatsApp — przyjadę na spokojne spotkanie przy kawie.
+https://czystejaklza.raypath.info
+#sprzątaniebezchemii #nanosilver #czystakuchnia #raypath #oszczędnośćczasu`
+      },
+      {
+        id: 'kule-pranie',
+        name: 'Kule do prania i suszenia 2 w 1',
+        themeId: 'garden-water',
+        captionStyleId: 'ola-pills',
+        slides: [
+          {
+            kicker: 'MAMA 5 DZIECI • SPRYTNY DOM',
+            headline: 'Przy 5 dzieci pralka i suszarka chodzą u nas non stop…',
+            subtext: 'Pokażę Ci mój mały trik na miękkie ręczniki i krótsze suszenie.',
+            duration: 4.2
+          },
+          {
+            kicker: 'KULE 2 W 1 Z MIKROWŁÓKNA',
+            headline: 'W pralce rozdzielają ubrania i ograniczają plątanie.',
+            subtext: 'Mikrowłókno na zewnątrz i w środku — wielorazowe, pranie po praniu.',
+            duration: 4.5
+          },
+          {
+            kicker: 'W SUSZARCE BĘBNOWEJ',
+            headline: 'Krótszy czas suszenia, mniej zagnieceń i puszyste ręczniki.',
+            subtext: 'Lepszy obieg ciepłego powietrza, mniejsze zużycie prądu i zero zbędnej chemii.',
+            duration: 4.5
+          },
+          {
+            kicker: '@LIKE_ALEXIS',
+            headline: 'Chcesz je wypróbować w swojej pralce lub suszarce?',
+            subtext: 'Napisz PRANIE w komentarzu albo odezwij się na WhatsApp 💛',
+            duration: 4.5
+          }
+        ],
+        caption: `Przy 5 dzieci pralka i suszarka chodzą u nas właściwie non stop — więc wszystko, co oszczędza mi czas, prąd i chemię, od razu trafia na moją listę hitów 🍀
+
+Te kule Raypath to małe odkrycie 2 w 1: są z mikrowłókna na zewnątrz i wypełnione mikrowłóknem w środku.
+• W pralce rozdzielają ubrania, dzięki czemu nic się tak nie plącze i łatwiej się dopiera.
+• W suszarce poprawiają obieg ciepłego powietrza, więc suszenie trwa krócej, ręczniki i pościel wychodzą miękkie i puszyste, a ubrań nie trzeba potem tak długo prasować ✨
+
+Zero jednorazowych chusteczek i mniej chemii blisko skóry całej rodziny — po prostu wrzucasz do bębna i działają pranie po praniu.
+
+Chcesz o nie dopytać? Napisz PRANIE w komentarzu albo odezwij się do mnie na WhatsApp 💛
+Produkt znajdziesz też tutaj: https://czystejaklza.raypath.info/Products/Details?linkId=54997
+#be_like_alexis #dombezchemii #mama5dzieci #sprytnydom #raypath`
+      },
+      {
+        id: 'kapcie-nanosrebro',
+        name: 'Kapcie z mikrowłókna i nanosrebra',
+        themeId: 'evening-rest',
+        captionStyleId: 'ola-pills',
+        slides: [
+          {
+            kicker: 'WIECZORNY RYTUAŁ',
+            headline: 'Po całym dniu na nogach doceniam małe, piękne rzeczy…',
+            subtext: 'Między dziećmi, ogrodem a remontem — ulga od pierwszego kroku.',
+            duration: 4.2
+          },
+          {
+            kicker: 'MIKROWŁÓKNO',
+            headline: 'Miękkość, która otula stopy i daje delikatny mikromasaż.',
+            subtext: 'Wchłaniają wilgoć i pozwalają stopom naprawdę odpocząć podczas chodzenia po domu.',
+            duration: 4.5
+          },
+          {
+            kicker: 'TECHNOLOGIA NANOSREBRA',
+            headline: 'Higiena i świeżość bez nieprzyjemnego zapachu.',
+            subtext: 'Naturalny komfort, który czujesz na każdym kroku.',
+            duration: 4.2
+          },
+          {
+            kicker: '@LIKE_ALEXIS',
+            headline: 'Piękno i spokój w domu zaczynają się od takich drobiazgów.',
+            subtext: 'Napisz KAPCIE w komentarzu lub na WhatsApp po szczegóły i rozmiary ✨',
+            duration: 4.5
+          }
+        ],
+        caption: `Po całym dniu na nogach — między dziećmi, ogrodem a naszym remontem — doceniam takie małe, piękne rzeczy, które przynoszą ulgę od pierwszego kroku 💛
+
+To nie są zwykłe kapcie. Miękkie mikrowłókno otula stopy, chłonie wilgoć i podczas zwykłego chodzenia po domu daje delikatne uczucie mikromasażu. A dzięki technologii nanosrebra stopy zostają świeże — bez nieprzyjemnego zapachu, nawet przy codziennym noszeniu ✨
+
+Lubię wracać wieczorem do spokoju: ciepła herbata, 3 krople olejku REST i miękkie kapcie, w których stopy naprawdę odpoczywają. Bo piękno i komfort w domu zaczynają się od takich drobiazgów.
+
+Napisz KAPCIE w komentarzu albo na WhatsApp, jeśli chcesz poznać szczegóły i rozmiary 🍀
+Link do sklepu: https://czystejaklza.raypath.info/Products/Details?linkId=55004
+#be_like_alexis #wieczornyrytuał #spokojnydom #małeprzyjemności #raypath`
+      }
+    ];
+
+    const canvas = document.getElementById('reelCanvas');
+    const ctx = canvas.getContext('2d');
+    const presetButtonsEl = document.getElementById('presetButtons');
+    const themeButtonsEl = document.getElementById('themeButtons');
+    const captionStyleButtonsEl = document.getElementById('captionStyleButtons');
+    const slidesContainerEl = document.getElementById('slidesContainer');
+    const captionBox = document.getElementById('captionBox');
+    const statusText = document.getElementById('statusText');
+    const fileInput = document.getElementById('fileInput');
+    const dropzone = document.getElementById('dropzone');
+    const thumbsEl = document.getElementById('thumbs');
+    const btnClearMedia = document.getElementById('btnClearMedia');
+    const chkKeepAudio = document.getElementById('chkKeepAudio');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnRecord = document.getElementById('btnRecord');
+    const btnCopyCaption = document.getElementById('btnCopyCaption');
+
+    let currentPreset = structuredClone(PRESETS[0]);
+    let currentTheme = THEMES[0];
+    let currentCaptionStyle = CAPTION_STYLES[0];
+    // Each item: { kind: 'image' | 'video', el: HTMLImageElement | HTMLVideoElement, url: string }
+    let uploadedMedia = [];
+    let activeVideoIdx = -1;
+    let isPlaying = true;
+    let isRecording = false;
+    let animStart = performance.now();
+
+    const particles = Array.from({ length: 24 }, (_, i) => ({
+      x: (i * 197) % 1080,
+      y: (i * 353) % 1920,
+      r: 2 + (i % 4) * 1.3,
+      speedY: 10 + (i % 5) * 6,
+      drift: 18 + (i % 4) * 10,
+      phase: i * 0.7
+    }));
+
+    function getTotalDuration() {
+      return currentPreset.slides.reduce((acc, s) => acc + Number(s.duration || 4.5), 0);
+    }
+
+    function renderButtons() {
+      captionStyleButtonsEl.innerHTML = '';
+      CAPTION_STYLES.forEach((st) => {
+        const b = document.createElement('button');
+        b.textContent = st.name;
+        if (st.id === currentCaptionStyle.id) b.classList.add('active');
+        b.onclick = () => {
+          currentCaptionStyle = st;
+          renderButtons();
+        };
+        captionStyleButtonsEl.appendChild(b);
+      });
+
+      presetButtonsEl.innerHTML = '';
+      PRESETS.forEach((p) => {
+        const b = document.createElement('button');
+        b.textContent = p.name;
+        if (p.id === currentPreset.id) b.classList.add('active');
+        b.onclick = () => {
+          currentPreset = structuredClone(p);
+          currentTheme = THEMES.find((t) => t.id === p.themeId) || THEMES[0];
+          currentCaptionStyle = CAPTION_STYLES.find((s) => s.id === p.captionStyleId) || CAPTION_STYLES[0];
+          captionBox.value = currentPreset.caption;
+          animStart = performance.now();
+          renderButtons();
+          renderSlideEditors();
+        };
+        presetButtonsEl.appendChild(b);
+      });
+
+      themeButtonsEl.innerHTML = '';
+      THEMES.forEach((t) => {
+        const b = document.createElement('button');
+        b.textContent = t.name;
+        if (t.id === currentTheme.id) b.classList.add('active');
+        b.onclick = () => {
+          currentTheme = t;
+          renderButtons();
+        };
+        themeButtonsEl.appendChild(b);
+      });
+    }
+
+    function renderSlideEditors() {
+      slidesContainerEl.innerHTML = '';
+      currentPreset.slides.forEach((slide, idx) => {
+        const box = document.createElement('div');
+        box.className = 'slide-editor';
+        box.innerHTML = `
+          <label>Slajd ${idx + 1} — Mały nagłówek / Hook</label>
+          <input type="text" data-field="kicker" value="${escapeHtml(slide.kicker)}" />
+          <label>Główne zdanie na ekranie</label>
+          <textarea rows="2" data-field="headline">${escapeHtml(slide.headline)}</textarea>
+          <label>Dopowiedzenie</label>
+          <textarea rows="2" data-field="subtext">${escapeHtml(slide.subtext)}</textarea>
+        `;
+        box.querySelectorAll('input, textarea').forEach((el) => {
+          el.oninput = (e) => {
+            currentPreset.slides[idx][e.target.dataset.field] = e.target.value;
+          };
+        });
+        slidesContainerEl.appendChild(box);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function wrapText(text, maxWidth, font) {
+      ctx.font = font;
+      const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = '';
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function easeOutCubic(x) {
+      return 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 3);
+    }
+
+    function drawRoundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fill();
+    }
+
+    function drawCoverSource(source, srcW, srcH, scale = 1, offsetX = 0, offsetY = 0) {
+      if (!srcW || !srcH) return;
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const srcRatio = srcW / srcH;
+      const canvasRatio = cw / ch;
+      let drawW, drawH;
+      if (srcRatio > canvasRatio) {
+        drawH = ch * scale;
+        drawW = drawH * srcRatio;
+      } else {
+        drawW = cw * scale;
+        drawH = drawW / srcRatio;
+      }
+      const x = (cw - drawW) / 2 + offsetX;
+      const y = (ch - drawH) / 2 + offsetY;
+      ctx.drawImage(source, x, y, drawW, drawH);
+    }
+
+    function syncActiveVideo(mediaIdx) {
+      if (uploadedMedia.length === 0) return;
+      if (uploadedMedia.length === 1 && uploadedMedia[0].kind === 'video') {
+        const v = uploadedMedia[0].el;
+        v.muted = !chkKeepAudio.checked;
+        if (v.paused && (isPlaying || isRecording)) v.play().catch(() => {});
+        activeVideoIdx = 0;
+        return;
+      }
+      if (activeVideoIdx !== mediaIdx) {
+        uploadedMedia.forEach((m, i) => {
+          if (m.kind === 'video') {
+            if (i === mediaIdx) {
+              m.el.currentTime = 0;
+              m.el.muted = !chkKeepAudio.checked;
+              m.el.play().catch(() => {});
+            } else {
+              m.el.pause();
+            }
+          }
+        });
+        activeVideoIdx = mediaIdx;
+      }
+    }
+
+    function drawOlaPillsCaption(slide, slideIdx, alpha, slideUp) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // On first slide, show a clean top Hook pill so viewer instantly knows what the Reel is about
+      if (slideIdx === 0 && slide.kicker.trim()) {
+        const hookFont = '700 32px "Segoe UI", sans-serif';
+        ctx.font = hookFont;
+        const hookText = slide.kicker.toUpperCase();
+        const tw = ctx.measureText(hookText).width;
+        const padX = 28;
+        const boxH = 62;
+        ctx.fillStyle = 'rgba(18, 15, 13, 0.82)';
+        drawRoundRect(canvas.width / 2 - tw / 2 - padX, 240 - slideUp * 0.5, tw + padX * 2, boxH, 18);
+        ctx.fillStyle = '#f6d8a8';
+        ctx.fillText(hookText, canvas.width / 2, 240 - slideUp * 0.5 + boxH / 2 + 1);
+      }
+
+      // Main white bold condensed-feel text on black rounded pills in lower third (Instagram style)
+      const mainFont = '700 46px "Segoe UI", sans-serif';
+      const subFont = '600 34px "Segoe UI", sans-serif';
+      const mainLines = wrapText(slide.headline, 860, mainFont);
+      const subLines = wrapText(slide.subtext, 840, subFont);
+
+      const lineH = 68;
+      const subLineH = 52;
+      const totalBlockH = mainLines.length * lineH + (subLines.length ? 16 + subLines.length * subLineH : 0);
+      let y = 1480 - totalBlockH / 2 + slideUp;
+
+      ctx.font = mainFont;
+      for (const line of mainLines) {
+        const tw = ctx.measureText(line).width;
+        const padX = 26;
+        const pillH = 62;
+        ctx.fillStyle = 'rgba(12, 12, 12, 0.84)';
+        drawRoundRect(canvas.width / 2 - tw / 2 - padX, y - pillH / 2, tw + padX * 2, pillH, 16);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(line, canvas.width / 2, y + 1);
+        y += lineH;
+      }
+
+      if (subLines.length) {
+        y += 14;
+        ctx.font = subFont;
+        for (const line of subLines) {
+          const tw = ctx.measureText(line).width;
+          const padX = 22;
+          const pillH = 48;
+          ctx.fillStyle = 'rgba(24, 20, 17, 0.78)';
+          drawRoundRect(canvas.width / 2 - tw / 2 - padX, y - pillH / 2, tw + padX * 2, pillH, 14);
+          ctx.fillStyle = '#f5eadb';
+          ctx.fillText(line, canvas.width / 2, y + 1);
+          y += subLineH;
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawEditorialCaption(slide, alpha, slideUp) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+
+      ctx.font = '600 28px "Segoe UI", sans-serif';
+      ctx.fillStyle = currentTheme.accent;
+      ctx.fillText(slide.kicker.toUpperCase(), canvas.width / 2, 660 + slideUp);
+
+      ctx.fillStyle = currentTheme.accent;
+      ctx.fillRect(canvas.width / 2 - 42, 692 + slideUp, 84, 2);
+
+      const headlineFont = 'normal 62px Georgia, serif';
+      const headlineLines = wrapText(slide.headline, 860, headlineFont);
+      ctx.font = headlineFont;
+      ctx.fillStyle = currentTheme.text;
+      let y = 790 + slideUp;
+      for (const line of headlineLines) {
+        ctx.fillText(line, canvas.width / 2, y);
+        y += 84;
+      }
+
+      const subFont = '300 38px "Segoe UI", sans-serif';
+      const subLines = wrapText(slide.subtext, 820, subFont);
+      ctx.font = subFont;
+      ctx.fillStyle = currentTheme.sub;
+      y += 38;
+      for (const line of subLines) {
+        ctx.fillText(line, canvas.width / 2, y);
+        y += 54;
+      }
+
+      ctx.restore();
+    }
+
+    function drawFrame(elapsedSec) {
+      const total = getTotalDuration();
+      const t = elapsedSec % total;
+
+      let acc = 0;
+      let slideIdx = 0;
+      let localT = 0;
+      for (let i = 0; i < currentPreset.slides.length; i++) {
+        const dur = currentPreset.slides[i].duration;
+        if (t >= acc && t < acc + dur) {
+          slideIdx = i;
+          localT = t - acc;
+          break;
+        }
+        acc += dur;
+      }
+      const slide = currentPreset.slides[slideIdx];
+      const dur = slide.duration;
+      const progress = localT / dur;
+
+      // Background: video, image, or animated morning light
+      if (uploadedMedia.length > 0) {
+        const mediaIdx = uploadedMedia.length === 1 ? 0 : slideIdx % uploadedMedia.length;
+        const item = uploadedMedia[mediaIdx];
+        if (item.kind === 'video') {
+          syncActiveVideo(mediaIdx);
+          if (item.el.readyState >= 2) {
+            drawCoverSource(item.el, item.el.videoWidth, item.el.videoHeight, 1.0);
+          }
+          // Subtle bottom gradient for readability without hiding the real footage
+          const vGrad = ctx.createLinearGradient(0, 1050, 0, canvas.height);
+          vGrad.addColorStop(0, 'rgba(0,0,0,0.05)');
+          vGrad.addColorStop(1, 'rgba(0,0,0,0.45)');
+          ctx.fillStyle = vGrad;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        } else {
+          const kenBurnsScale = 1.03 + progress * 0.08;
+          const panX = (slideIdx % 2 === 0 ? 1 : -1) * (progress - 0.5) * 24;
+          drawCoverSource(item.el, item.el.width, item.el.height, kenBurnsScale, panX, 0);
+          ctx.fillStyle = currentTheme.scrim;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, currentTheme.bg1);
+        grad.addColorStop(0.55, currentTheme.bg2);
+        grad.addColorStop(1, currentTheme.bg3);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const orb1X = 240 + Math.sin(elapsedSec * 0.45) * 180;
+        const orb1Y = 480 + Math.cos(elapsedSec * 0.35) * 140;
+        const r1 = ctx.createRadialGradient(orb1X, orb1Y, 30, orb1X, orb1Y, 560);
+        r1.addColorStop(0, currentTheme.orb1);
+        r1.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = r1;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const orb2X = 820 + Math.cos(elapsedSec * 0.38) * 150;
+        const orb2Y = 1420 + Math.sin(elapsedSec * 0.42) * 130;
+        const r2 = ctx.createRadialGradient(orb2X, orb2Y, 20, orb2X, orb2Y, 520);
+        r2.addColorStop(0, currentTheme.orb2);
+        r2.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = r2;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.save();
+        for (const p of particles) {
+          const py = (p.y - elapsedSec * p.speedY) % 1920;
+          const y = py < 0 ? py + 1920 : py;
+          const x = p.x + Math.sin(elapsedSec * 0.6 + p.phase) * p.drift;
+          ctx.beginPath();
+          ctx.arc(x, y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 244, 224, 0.22)';
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Editorial inner frame only when using editorial style
+      if (currentCaptionStyle.id === 'editorial-serif') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 246, 234, 0.24)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(56, 86, canvas.width - 112, canvas.height - 172);
+        ctx.restore();
+      }
+
+      // Top delicate progress bar
+      const segW = (canvas.width - 176) / currentPreset.slides.length;
+      for (let i = 0; i < currentPreset.slides.length; i++) {
+        const sx = 88 + i * segW;
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(sx + 6, 128, segW - 12, 4);
+        const fill = i < slideIdx ? 1 : i === slideIdx ? progress : 0;
+        if (fill > 0) {
+          ctx.fillStyle = currentTheme.accent;
+          ctx.fillRect(sx + 6, 128, (segW - 12) * fill, 4);
+        }
+      }
+
+      const fadeIn = easeOutCubic(localT / 0.55);
+      const fadeOut = localT > dur - 0.45 ? Math.max(0, (dur - localT) / 0.45) : 1;
+      const alpha = Math.min(fadeIn, fadeOut);
+      const slideUp = (1 - fadeIn) * 28;
+
+      if (currentCaptionStyle.id === 'ola-pills') {
+        drawOlaPillsCaption(slide, slideIdx, alpha, slideUp);
+      } else {
+        drawEditorialCaption(slide, alpha, slideUp);
+      }
+
+      // Persistent subtle footer signature
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = 'italic 28px Georgia, serif';
+      ctx.fillStyle = 'rgba(255, 246, 234, 0.8)';
+      ctx.fillText('@like_alexis  •  czystejaklza.raypath.info', canvas.width / 2, canvas.height - 120);
+      ctx.restore();
+    }
+
+    function loop(now) {
+      if (isPlaying || isRecording) {
+        const elapsed = (now - animStart) / 1000;
+        drawFrame(elapsed);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    btnPlay.onclick = () => {
+      if (isRecording) return;
+      isPlaying = !isPlaying;
+      btnPlay.textContent = isPlaying ? '⏸ Wstrzymaj podgląd' : '▶ Odtwórz podgląd';
+      if (isPlaying) {
+        animStart = performance.now();
+        activeVideoIdx = -1;
+      } else {
+        uploadedMedia.forEach((m) => { if (m.kind === 'video') m.el.pause(); });
+      }
+    };
+
+    chkKeepAudio.onchange = () => {
+      uploadedMedia.forEach((m) => {
+        if (m.kind === 'video') m.el.muted = !chkKeepAudio.checked;
+      });
+    };
+
+    btnCopyCaption.onclick = async () => {
+      await navigator.clipboard.writeText(captionBox.value);
+      btnCopyCaption.textContent = '✓ Skopiowano opis!';
+      setTimeout(() => (btnCopyCaption.textContent = '📋 Kopiuj opis na Instagram'), 1800);
+    };
+
+    function clearMedia() {
+      uploadedMedia.forEach((m) => {
+        if (m.kind === 'video') m.el.pause();
+        if (m.url) URL.revokeObjectURL(m.url);
+      });
+      uploadedMedia = [];
+      activeVideoIdx = -1;
+      thumbsEl.innerHTML = '';
+      btnClearMedia.style.display = 'none';
+      fileInput.value = '';
+    }
+
+    function handleFiles(files) {
+      const list = Array.from(files)
+        .filter((f) => f.type.startsWith('image/') || f.type.startsWith('video/'))
+        .slice(0, 4);
+      if (!list.length) return;
+      clearMedia();
+
+      list.forEach((file) => {
+        const url = URL.createObjectURL(file);
+        const wrap = document.createElement('div');
+        wrap.className = 'thumb-item';
+
+        if (file.type.startsWith('video/')) {
+          const video = document.createElement('video');
+          video.src = url;
+          video.muted = !chkKeepAudio.checked;
+          video.loop = true;
+          video.playsInline = true;
+          video.preload = 'auto';
+          uploadedMedia.push({ kind: 'video', el: video, url });
+
+          const previewVid = document.createElement('video');
+          previewVid.src = url;
+          previewVid.muted = true;
+          wrap.appendChild(previewVid);
+          const badge = document.createElement('span');
+          badge.className = 'thumb-badge';
+          badge.textContent = 'WIDEO';
+          wrap.appendChild(badge);
+        } else {
+          const img = new Image();
+          img.src = url;
+          uploadedMedia.push({ kind: 'image', el: img, url });
+
+          const thumb = document.createElement('img');
+          thumb.src = url;
+          wrap.appendChild(thumb);
+          const badge = document.createElement('span');
+          badge.className = 'thumb-badge';
+          badge.textContent = 'FOTO';
+          wrap.appendChild(badge);
+        }
+
+        thumbsEl.appendChild(wrap);
+        btnClearMedia.style.display = 'inline-block';
+      });
+      animStart = performance.now();
+      activeVideoIdx = -1;
+    }
+
+    dropzone.onclick = () => fileInput.click();
+    fileInput.onchange = (e) => handleFiles(e.target.files);
+    dropzone.ondragover = (e) => { e.preventDefault(); dropzone.style.borderColor = '#b88b58'; };
+    dropzone.ondragleave = () => { dropzone.style.borderColor = '#e7ddd1'; };
+    dropzone.ondrop = (e) => {
+      e.preventDefault();
+      dropzone.style.borderColor = '#e7ddd1';
+      handleFiles(e.dataTransfer.files);
+    };
+    btnClearMedia.onclick = clearMedia;
+
+    btnRecord.onclick = () => {
+      if (isRecording) return;
+      const mimeCandidates = [
+        'video/mp4;codecs=avc1.42E01E',
+        'video/mp4',
+        'video/webm;codecs=vp9',
+        'video/webm'
+      ];
+      const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+      const totalDurationMs = getTotalDuration() * 1000;
+
+      const stream = canvas.captureStream(30);
+      const recorder = new MediaRecorder(stream, {
+        mimeType: mimeType || undefined,
+        videoBitsPerSecond: 6_500_000
+      });
+
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `rolka-${currentPreset.id}.${ext}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        isRecording = false;
+        btnRecord.disabled = false;
+        btnPlay.disabled = false;
+        statusText.textContent = `Zapisano plik: rolka-${currentPreset.id}.${ext} (1080×1920)`;
+      };
+
+      isRecording = true;
+      isPlaying = true;
+      btnRecord.disabled = true;
+      btnPlay.disabled = true;
+      activeVideoIdx = -1;
+      animStart = performance.now();
+      statusText.textContent = `Nagrywanie rolki (${Math.round(totalDurationMs / 1000)} s)… nie zamykaj karty.`;
+
+      recorder.start();
+      setTimeout(() => recorder.stop(), totalDurationMs + 150);
+    };
+
+    captionBox.value = currentPreset.caption;
+    renderButtons();
+    renderSlideEditors();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
